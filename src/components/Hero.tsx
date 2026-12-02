@@ -7,10 +7,11 @@ import { Play, Volume2, FileText, ArrowUpRight } from "lucide-react";
 import { ReelModal } from "./ReelModal";
 
 export function Hero() {
+  const [activeReelKey, setActiveReelKey] = useState<"compositing" | "motion">("compositing");
   const [modalOpen, setModalOpen] = useState(false);
   const { lang, t } = useLanguage();
 
-  const activeReel = PROFILE.reels.compositing;
+  const activeReel = PROFILE.reels[activeReelKey];
   const resumeUrl = PROFILE.contacts.resumePdf[lang];
 
   return (
@@ -40,14 +41,42 @@ export function Hero() {
 
         {/* Clean Reel Player Area */}
         <div id="reels" className="w-full max-w-5xl lg:max-w-6xl flex flex-col items-center">
-          {/* Reel Display Card - Clean player only */}
+          {/* Reel Tab Switcher (Without emojis, clean text) */}
+          <div className="flex items-center p-1 rounded-xl bg-neutral-900/90 border border-neutral-800 backdrop-blur-md mb-6">
+            <button
+              onClick={() => setActiveReelKey("compositing")}
+              className={`px-5 sm:px-6 py-2.5 rounded-lg text-xs font-mono tracking-widest transition-all uppercase cursor-pointer ${
+                activeReelKey === "compositing"
+                  ? "bg-neutral-800 text-white shadow-xl border border-neutral-700 font-semibold"
+                  : "text-neutral-400 hover:text-neutral-200"
+              }`}
+            >
+              {t("hero.compositingReelTab")}
+            </button>
+            <button
+              onClick={() => setActiveReelKey("motion")}
+              className={`px-5 sm:px-6 py-2.5 rounded-lg text-xs font-mono tracking-widest transition-all uppercase cursor-pointer ${
+                activeReelKey === "motion"
+                  ? "bg-neutral-800 text-white shadow-xl border border-neutral-700 font-semibold"
+                  : "text-neutral-400 hover:text-neutral-200"
+              }`}
+            >
+              {t("hero.motionReelTab")}
+            </button>
+          </div>
+
+          {/* Reel Display Card */}
           <div
             onClick={() => setModalOpen(true)}
             className="group relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 cursor-pointer shadow-2xl transition-all duration-300 hover:border-neutral-700"
           >
-            {/* Display Media: disney-solitaire.gif with hero-thumb.png fallback */}
+            {/* Display Media: disney-solitaire.gif for compositing, vimeo thumb for motion */}
             <img
-              src="/projects/disney-solitaire.gif"
+              src={
+                activeReelKey === "compositing"
+                  ? "/projects/disney-solitaire.gif"
+                  : "https://i.vimeocdn.com/video/1876140406-8a566583eb2c60e1c7a84e5b63aaa9168e645b641194414537dcccc83c1e1b85-d_1280x720"
+              }
               alt={activeReel.title}
               onError={(e) => {
                 e.currentTarget.src = "/hero-thumb.png";
