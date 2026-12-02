@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { PROFILE } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
-import { ArrowUpRight } from "lucide-react";
+
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -17,7 +17,7 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const resumeUrl = PROFILE.contacts.resumePdf[lang];
+  
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center p-4 sm:p-5 transition-all duration-300">
@@ -33,9 +33,7 @@ export function Navbar() {
           <span className="font-mono text-sm tracking-[0.2em] text-white uppercase font-bold">
             WESLEY JUNIOR
           </span>
-          <span className="hidden sm:inline-block text-[11px] font-mono text-neutral-500 uppercase tracking-widest pl-3 border-l border-neutral-800">
-            VFX & MOTION
-          </span>
+          
         </a>
 
         {/* Links */}
@@ -97,15 +95,6 @@ export function Navbar() {
               </svg>
             </button>
           </div>
-
-          <a
-            href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono tracking-widest text-neutral-400 hover:text-white transition-colors"
-          >
-            {t("nav.resume")} <ArrowUpRight className="w-3 h-3 text-neutral-500" />
-          </a>
 
           <a
             href="#contact"

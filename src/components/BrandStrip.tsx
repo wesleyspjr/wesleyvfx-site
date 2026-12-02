@@ -4,18 +4,16 @@ import React, { useRef, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function BrandStrip() {
-  const { lang, t } = useLanguage();
-  const isPt = lang === "pt";
+  const { t } = useLanguage();
 
   const trackRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef(0);
   const isDraggingRef = useRef(false);
-  const isHoveredRef = useRef(false);
   const startXRef = useRef(0);
   const startOffsetRef = useRef(0);
   const singleWidthRef = useRef(0);
 
-  // Client Logos (Original colors with transparent background)
+  // Client Logos (Processed clean transparent logos)
   const clientLogos = [
     { name: "Netflix", file: "/client-logos/processed/Netflix.png" },
     { name: "Rock in Rio", file: "/client-logos/processed/Rock in rio.png" },
@@ -43,22 +41,19 @@ export function BrandStrip() {
     const el = trackRef.current;
     if (!el) return;
 
-    // Calculate width of one repetition (1/4 of total scrollWidth)
     singleWidthRef.current = el.scrollWidth / 4;
 
     let animId: number;
     let lastTime = performance.now();
-    const speed = 40; // Pixels per second (gentle cinematic pace)
+    const speed = 40; // Pixels per second
 
     const loop = (currentTime: number) => {
       const delta = (currentTime - lastTime) / 1000;
       lastTime = currentTime;
 
       if (!isDraggingRef.current) {
-        // Auto scroll at steady speed
         offsetRef.current -= speed * delta;
 
-        // Wrap around seamlessly
         const loopWidth = singleWidthRef.current || (el.scrollWidth / 4);
         if (loopWidth > 0) {
           if (offsetRef.current <= -loopWidth) {
@@ -138,11 +133,7 @@ export function BrandStrip() {
   };
 
   return (
-    <section className="w-full py-16 border-y border-neutral-900/80 bg-black/40 overflow-hidden relative select-none">
-      {/* Background ambient cosmic glow */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-96 h-36 bg-purple-900/20 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-36 bg-cyan-900/20 rounded-full blur-[100px] pointer-events-none" />
-
+    <section className="w-full py-20 border-y border-neutral-900 bg-neutral-950/40 overflow-hidden relative select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-8 text-center">
         <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-neutral-400">
           {t("brands.title")}
@@ -160,13 +151,13 @@ export function BrandStrip() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Left Fade Gradient (Agressive vignette to frame ~6 logos) */}
+        {/* Left Fade Gradient */}
         <div className="absolute top-0 left-0 w-36 sm:w-64 lg:w-[460px] xl:w-[500px] h-full bg-gradient-to-r from-[#04040a] via-[#04040a]/90 via-50% to-transparent z-10 pointer-events-none" />
 
-        {/* Right Fade Gradient (Agressive vignette to frame ~6 logos) */}
+        {/* Right Fade Gradient */}
         <div className="absolute top-0 right-0 w-36 sm:w-64 lg:w-[460px] xl:w-[500px] h-full bg-gradient-to-l from-[#04040a] via-[#04040a]/90 via-50% to-transparent z-10 pointer-events-none" />
 
-        {/* Continuous GPU-translated Track */}
+        {/* Continuous GPU-translated Track (No hover scale or hover border) */}
         <div
           ref={trackRef}
           className="flex items-center gap-6 py-3 w-max select-none will-change-transform"
@@ -174,20 +165,20 @@ export function BrandStrip() {
           {marqueeLogos.map((item, idx) => (
             <div
               key={idx}
-              className="group flex flex-col items-center justify-center gap-2 flex-shrink-0"
+              className="flex flex-col items-center justify-center gap-2 flex-shrink-0 pointer-events-none"
             >
-              {/* 2X LARGER SQUARE CARD */}
-              <div className="w-28 h-28 sm:w-32 sm:h-32 aspect-square rounded-2xl bg-white/[0.04] border border-white/10 hover:border-purple-500/50 flex items-center justify-center p-4 transition-all duration-300 shadow-xl group-hover:bg-white/[0.08] group-hover:scale-105">
+              {/* Clean square card with no hover effect */}
+              <div className="w-28 h-28 sm:w-32 sm:h-32 aspect-square rounded-2xl bg-white/[0.03] border border-neutral-800 flex items-center justify-center p-4 shadow-lg">
                 <img
                   src={item.file}
                   alt={item.name}
                   draggable={false}
-                  className="max-h-16 max-w-[95px] w-auto h-auto object-contain transition-all duration-500 filter grayscale opacity-60 contrast-125 brightness-110 group-hover:filter-none group-hover:opacity-100 group-hover:scale-105"
+                  className="max-h-16 max-w-[95px] w-auto h-auto object-contain filter grayscale opacity-70 contrast-125 brightness-110"
                 />
               </div>
 
               {/* Brand Name Below */}
-              <span className="text-[10px] font-mono tracking-widest uppercase text-neutral-400 group-hover:text-purple-300 transition-colors whitespace-nowrap font-medium pointer-events-none">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-neutral-400 whitespace-nowrap font-medium pointer-events-none">
                 {item.name}
               </span>
             </div>

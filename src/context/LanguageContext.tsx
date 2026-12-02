@@ -22,7 +22,7 @@ const DICTIONARY: Record<Language, Record<string, any>> = {
     hero: {
       status: "Available for selected projects",
       location: "Brazil · Working Worldwide",
-      headline: "VISUAL EFFECTS COMPOSITOR & MOTION DESIGNER.",
+      headline: "VFX COMPOSITOR & MOTION DESIGNER",
       bio: "Over 5 years crafting photorealistic compositions and dynamic motion systems for Hollywood productions, global brands, and creative studios.",
       compositingReelTab: "01 // COMPOSITING REEL",
       motionReelTab: "02 // MOTION REEL (VIMEO)",
@@ -65,7 +65,7 @@ const DICTIONARY: Record<Language, Record<string, any>> = {
       },
     },
     footer: {
-      role: "VISUAL EFFECTS COMPOSITOR & MOTION DESIGNER · BRAZIL / WORLDWIDE",
+      role: "VFX COMPOSITOR & MOTION DESIGNER · BRAZIL / WORLDWIDE",
       resume: "RESUME (PDF)",
       top: "TOP",
       rights: "All rights reserved.",
@@ -82,7 +82,7 @@ const DICTIONARY: Record<Language, Record<string, any>> = {
     hero: {
       status: "Disponível para projetos selecionados",
       location: "Brasil · Atuação Internacional",
-      headline: "COMPOSITOR DE EFEITOS VISUAIS & MOTION DESIGNER.",
+      headline: "VFX COMPOSITOR & MOTION DESIGNER",
       bio: "Mais de 5 anos entregando composição fotorrealista e design de movimento para produções cinematográficas de Hollywood, grandes marcas e estúdios criativos.",
       compositingReelTab: "01 // REEL DE COMPOSIÇÃO",
       motionReelTab: "02 // REEL DE MOTION (VIMEO)",
@@ -125,7 +125,7 @@ const DICTIONARY: Record<Language, Record<string, any>> = {
       },
     },
     footer: {
-      role: "COMPOSITOR DE EFEITOS VISUAIS & MOTION DESIGNER · BRASIL / MUNDO",
+      role: "VFX COMPOSITOR & MOTION DESIGNER · BRASIL / MUNDO",
       resume: "CURRÍCULO (PDF)",
       top: "TOPO",
       rights: "Todos os direitos reservados.",

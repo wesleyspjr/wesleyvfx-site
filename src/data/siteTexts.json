@@ -40,7 +40,7 @@
   },
   "hero": {
     "pt": {
-      "tituloPrincipal": "COMPOSITOR DE EFEITOS VISUAIS & MOTION DESIGNER.",
+      "tituloPrincipal": "VFX COMPOSITOR & MOTION DESIGNER",
       "biografia": "Mais de 5 anos entregando composição fotorrealista e design de movimento para produções cinematográficas de Hollywood, grandes marcas e estúdios criativos.",
       "abaReelComposicao": "01 // REEL DE COMPOSIÇÃO",
       "abaReelMotion": "02 // REEL DE MOTION (VIMEO)",
@@ -51,7 +51,7 @@
       "detalhesReelMotion": "After Effects • Tipografia Cinética • Styleframes Comerciais"
     },
     "en": {
-      "tituloPrincipal": "VISUAL EFFECTS COMPOSITOR & MOTION DESIGNER.",
+      "tituloPrincipal": "VFX COMPOSITOR & MOTION DESIGNER",
       "biografia": "Over 5 years crafting photorealistic compositions and dynamic motion systems for Hollywood productions, global brands, and creative studios.",
       "abaReelComposicao": "01 // COMPOSITING REEL",
       "abaReelMotion": "02 // MOTION REEL (VIMEO)",
@@ -73,12 +73,12 @@
   "imdbFilmes": {
     "pt": {
       "tag": "CRÉDITOS OFICIAIS DO IMDB",
-      "titulo": "FILMES & SÉRIES.",
+      "titulo": "IMDb",
       "botaoVerImdb": "VER NO IMDB PRO"
     },
     "en": {
       "tag": "OFFICIAL IMDB FILMOGRAPHY",
-      "titulo": "FEATURE PRODUCTIONS & SERIES.",
+      "titulo": "IMDb",
       "botaoVerImdb": "VIEW ON IMDB"
     }
   },

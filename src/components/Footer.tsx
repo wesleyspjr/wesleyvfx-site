@@ -1,15 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { PROFILE } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
-import { ArrowUp, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
 
 export function Footer() {
   const [timeSP, setTimeSP] = useState<string>("");
   const [timeUTC, setTimeUTC] = useState<string>("");
   const [currentYear, setCurrentYear] = useState<number>(2026);
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const updateTime = () => {
@@ -33,16 +32,10 @@ export function Footer() {
     return () => clearInterval(interval);
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const resumeUrl = PROFILE.contacts.resumePdf[lang];
-
   return (
-    <footer className="w-full border-t border-neutral-900 bg-neutral-950 pt-20 pb-14 text-neutral-400">
+    <footer className="w-full border-t border-neutral-900 bg-neutral-950 pt-16 pb-12 text-neutral-400">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 md:gap-12 pb-14 border-b border-neutral-900">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-10 border-b border-neutral-900">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -53,41 +46,6 @@ export function Footer() {
             <p className="text-xs font-mono text-neutral-500 tracking-wider">
               {t("footer.role")}
             </p>
-          </div>
-
-          {/* Right Group: Social Links + Back to top */}
-          <div className="flex flex-wrap items-end gap-5 sm:gap-6 text-xs font-mono tracking-widest">
-            <div className="flex flex-wrap items-center gap-4 sm:gap-5 self-end py-1.5 md:translate-y-[2px]">
-              {PROFILE.contacts.socials.map((s) => (
-                <a
-                  key={s.name}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-neutral-400 hover:text-white transition-colors"
-                >
-                  {s.name}
-                </a>
-              ))}
-              <span className="text-neutral-700">/</span>
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white hover:text-neutral-300 transition-colors"
-              >
-                {t("footer.resume")}
-              </a>
-            </div>
-
-            {/* Back to top */}
-            <button
-              onClick={scrollToTop}
-              className="inline-flex items-center gap-2 text-xs font-mono text-neutral-400 hover:text-white transition-colors px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-neutral-700 active:scale-95 self-end"
-            >
-              <span>{t("footer.top")}</span>
-              <ArrowUp className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
 

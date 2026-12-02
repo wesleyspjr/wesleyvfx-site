@@ -13,7 +13,6 @@ function ProjectVideo({ src }: { src: string }) {
     const video = videoRef.current;
     if (!video) return;
 
-    // Força muted via propriedade do DOM para evitar restrições do navegador
     video.muted = true;
     video.defaultMuted = true;
 
@@ -26,24 +25,20 @@ function ProjectVideo({ src }: { src: string }) {
       }
     };
 
-    // Tenta dar play imediatamente
     playVideo();
 
-    // Loop explícito à prova de falhas: se terminar ou pausar, retoma
     const handleEnded = () => {
       video.currentTime = 0;
       playVideo();
     };
 
     const handlePause = () => {
-      // Se pausar inesperadamente pelo browser, retoma
       playVideo();
     };
 
     video.addEventListener("ended", handleEnded);
     video.addEventListener("pause", handlePause);
 
-    // IntersectionObserver para pausar fora de tela e dar play garantido ao entrar na tela
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -90,15 +85,11 @@ export function SelectedProjects() {
 
   return (
     <section id="works" className="py-28 max-w-[1440px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Cosmic Nebula Glows behind Selected Works */}
-      <div className="absolute top-1/4 left-0 w-[550px] h-[350px] bg-purple-900/20 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-0 w-[500px] h-[350px] bg-pink-900/15 rounded-full blur-[140px] pointer-events-none" />
-
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 relative z-10">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-neutral-400" />
             <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-neutral-400">
               {t("works.tag")}
             </span>
@@ -111,7 +102,7 @@ export function SelectedProjects() {
 
       {/* 3x3 CLEAN DENSE GRID IN EXACT 16:9 PROPORTION */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 relative z-10">
-        {PROJECTS.map((project, idx) => (
+        {PROJECTS.map((project) => (
           <div
             key={project.id}
             onClick={() => {
@@ -138,7 +129,7 @@ export function SelectedProjects() {
                 setSelectedVideo(targetVideo);
               }
             }}
-            className="group relative w-full aspect-video overflow-hidden bg-neutral-950 rounded-2xl cursor-pointer shadow-2xl border border-white/10 hover:border-purple-500/60 transition-all duration-300"
+            className="group relative w-full aspect-video overflow-hidden bg-neutral-950 rounded-2xl cursor-pointer shadow-2xl border border-neutral-800 hover:border-neutral-600 transition-all duration-300"
           >
             {/* Autoplay Clean Media Loop (16:9 Full Frame) */}
             {project.previewMedia?.endsWith(".mp4") || project.videoUrl ? (
@@ -152,9 +143,9 @@ export function SelectedProjects() {
               />
             )}
 
-            {/* FULL 16:9 HOVER OVERLAY - COVERS THE ENTIRE IMAGE AS REQUESTED */}
+            {/* FULL 16:9 HOVER OVERLAY */}
             <div className="absolute inset-0 bg-black/85 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-center items-center text-center p-6 z-10">
-              <span className="text-xs sm:text-sm font-mono uppercase tracking-widest text-cyan-400 font-bold mb-1.5 transform -translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+              <span className="text-xs sm:text-sm font-mono uppercase tracking-widest text-neutral-300 font-bold mb-1.5 transform -translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                 {project.client}
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug mb-2 sm:mb-3 transform -translate-y-2 group-hover:translate-y-0 transition-transform duration-300 delay-75">
