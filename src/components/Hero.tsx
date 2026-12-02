@@ -1,31 +1,73 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { PROFILE } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 import { Play, Volume2, FileText, ArrowUpRight } from "lucide-react";
 import { ReelModal } from "./ReelModal";
 
+interface HeroMediaOption {
+  url: string;
+  type: "gif" | "mp4";
+  alt: string;
+}
+
+const HERO_MEDIA_OPTIONS: HeroMediaOption[] = [
+  { url: "/projects/disney-solitaire.gif", type: "gif", alt: "Disney Solitaire" },
+  { url: "/projects/coca-cola.gif", type: "gif", alt: "Coca-Cola" },
+  { url: "/projects/actionvfx-contest.gif", type: "gif", alt: "ActionVFX Contest" },
+  { url: "/projects/mp4/bic.mp4", type: "mp4", alt: "BIC Commercial" },
+  { url: "/projects/mp4/mrbeast.mp4", type: "mp4", alt: "MrBeast Production" },
+];
+
 export function Hero() {
   const [activeReelKey, setActiveReelKey] = useState<"compositing" | "motion">("compositing");
   const [modalOpen, setModalOpen] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<HeroMediaOption>(HERO_MEDIA_OPTIONS[0]);
+  const [bgError, setBgError] = useState(false);
+  const [cardError, setCardError] = useState(false);
   const { lang, t } = useLanguage();
+
+  // Client-side random selection on mount to avoid hydration mismatch
+  useEffect(() => {
+    const randomIndex = Math.floor(Math.random() * HERO_MEDIA_OPTIONS.length);
+    setSelectedMedia(HERO_MEDIA_OPTIONS[randomIndex]);
+  }, []);
 
   const activeReel = PROFILE.reels[activeReelKey];
   const resumeUrl = PROFILE.contacts.resumePdf[lang];
 
   return (
     <section id="hero" className="relative min-h-[96vh] pt-32 pb-24 flex flex-col justify-center items-center px-4 sm:px-6 overflow-hidden isolate">
-      {/* Background Media with disney-solitaire.gif and hero-thumb.png fallback */}
+      {/* Background Media with random selection (.gif or .mp4) and hero-thumb.png fallback */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <img
-          src="/projects/disney-solitaire.gif"
-          alt="Wesley VFX Background"
-          onError={(e) => {
-            e.currentTarget.src = "/hero-thumb.png";
-          }}
-          className="w-full h-full object-cover filter brightness-[0.35] contrast-110 saturate-90 scale-100"
-        />
+        {bgError ? (
+          <img
+            src="/hero-thumb.png"
+            alt="Wesley VFX Background Fallback"
+            className="w-full h-full object-cover filter brightness-[0.35] contrast-110 saturate-90 scale-100"
+          />
+        ) : selectedMedia.type === "mp4" ? (
+          <video
+            key={`bg-${selectedMedia.url}`}
+            autoPlay
+            muted
+            loop
+            playsInline
+            onError={() => setBgError(true)}
+            className="w-full h-full object-cover filter brightness-[0.35] contrast-110 saturate-90 scale-100"
+          >
+            <source src={selectedMedia.url} type="video/mp4" />
+          </video>
+        ) : (
+          <img
+            key={`bg-${selectedMedia.url}`}
+            src={selectedMedia.url}
+            alt={`Wesley VFX Background - ${selectedMedia.alt}`}
+            onError={() => setBgError(true)}
+            className="w-full h-full object-cover filter brightness-[0.35] contrast-110 saturate-90 scale-100"
+          />
+        )}
         {/* Soft linear fade on top/bottom to blend seamlessly with navbar and content */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#04040a]/80 via-black/30 to-[#04040a]" />
       </div>
@@ -70,22 +112,45 @@ export function Hero() {
             onClick={() => setModalOpen(true)}
             className="group relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 cursor-pointer shadow-2xl transition-all duration-300 hover:border-neutral-700"
           >
-            {/* Display Media: disney-solitaire.gif for compositing, vimeo thumb for motion */}
-            <img
-              src={
-                activeReelKey === "compositing"
-                  ? "/projects/disney-solitaire.gif"
-                  : "https://i.vimeocdn.com/video/1876140406-8a566583eb2c60e1c7a84e5b63aaa9168e645b641194414537dcccc83c1e1b85-d_1280x720"
-              }
-              alt={activeReel.title}
-              onError={(e) => {
-                e.currentTarget.src = "/hero-thumb.png";
-              }}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
-            />
+            {activeReelKey === "motion" ? (
+              <img
+                src="https://i.vimeocdn.com/video/1876140406-8a566583eb2c60e1c7a84e5b63aaa9168e645b641194414537dcccc83c1e1b85-d_1280x720"
+                alt={activeReel.title}
+                onError={(e) => {
+                  e.currentTarget.src = "/hero-thumb.png";
+                }}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
+              />
+            ) : cardError ? (
+              <img
+                src="/hero-thumb.png"
+                alt={activeReel.title}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
+              />
+            ) : selectedMedia.type === "mp4" ? (
+              <video
+                key={`card-${selectedMedia.url}`}
+                autoPlay
+                muted
+                loop
+                playsInline
+                onError={() => setCardError(true)}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
+              >
+                <source src={selectedMedia.url} type="video/mp4" />
+              </video>
+            ) : (
+              <img
+                key={`card-${selectedMedia.url}`}
+                src={selectedMedia.url}
+                alt={activeReel.title}
+                onError={() => setCardError(true)}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
+              />
+            )}
 
             {/* Gradient Mask */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30 pointer-events-none" />
 
             {/* Center Play Indicator */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
