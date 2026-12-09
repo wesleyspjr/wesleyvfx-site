@@ -1,18 +1,16 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React from "react";
+import { useMarquee } from "@/lib/useMarquee";
 import { useLanguage } from "@/context/LanguageContext";
+import { PROFILE } from "@/data/portfolio";
+import { ArrowUpRight } from "lucide-react";
 
 export function FilmCreditsCarousel() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const isPt = lang === "pt";
 
-  const trackRef = useRef<HTMLDivElement>(null);
-  const offsetRef = useRef(0);
-  const isDraggingRef = useRef(false);
-  const startXRef = useRef(0);
-  const startOffsetRef = useRef(0);
-  const singleWidthRef = useRef(0);
+  const { trackRef, handlers } = useMarquee<HTMLDivElement>(45);
 
   const realCredits = [
     {
@@ -69,125 +67,34 @@ export function FilmCreditsCarousel() {
   // 4x duplication for continuous seamless wrap-around at any width
   const marqueeItems = [...realCredits, ...realCredits, ...realCredits, ...realCredits];
 
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-
-    singleWidthRef.current = el.scrollWidth / 4;
-
-    let animId: number;
-    let lastTime = performance.now();
-    const speed = 45; // Pixels per second
-
-    const loop = (currentTime: number) => {
-      const delta = (currentTime - lastTime) / 1000;
-      lastTime = currentTime;
-
-      if (!isDraggingRef.current) {
-        offsetRef.current -= speed * delta;
-
-        const loopWidth = singleWidthRef.current || (el.scrollWidth / 4);
-        if (loopWidth > 0) {
-          if (offsetRef.current <= -loopWidth) {
-            offsetRef.current += loopWidth;
-          } else if (offsetRef.current > 0) {
-            offsetRef.current -= loopWidth;
-          }
-        }
-
-        el.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
-      }
-
-      animId = requestAnimationFrame(loop);
-    };
-
-    animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
-  }, []);
-
-  // Mouse Drag Handlers
-  const handleMouseDown = (e: React.MouseEvent) => {
-    isDraggingRef.current = true;
-    startXRef.current = e.pageX;
-    startOffsetRef.current = offsetRef.current;
-    if (trackRef.current) {
-      trackRef.current.style.cursor = "grabbing";
-    }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDraggingRef.current || !trackRef.current) return;
-    e.preventDefault();
-    const deltaX = e.pageX - startXRef.current;
-    let newOffset = startOffsetRef.current + deltaX;
-
-    const loopWidth = singleWidthRef.current || (trackRef.current.scrollWidth / 4);
-    if (loopWidth > 0) {
-      while (newOffset <= -loopWidth) newOffset += loopWidth;
-      while (newOffset > 0) newOffset -= loopWidth;
-    }
-
-    offsetRef.current = newOffset;
-    trackRef.current.style.transform = `translate3d(${newOffset}px, 0, 0)`;
-  };
-
-  const handleMouseUpOrLeave = () => {
-    isDraggingRef.current = false;
-    if (trackRef.current) {
-      trackRef.current.style.cursor = "grab";
-    }
-  };
-
-  // Touch Handlers
-  const handleTouchStart = (e: React.TouchEvent) => {
-    isDraggingRef.current = true;
-    startXRef.current = e.touches[0].pageX;
-    startOffsetRef.current = offsetRef.current;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDraggingRef.current || !trackRef.current) return;
-    const deltaX = e.touches[0].pageX - startXRef.current;
-    let newOffset = startOffsetRef.current + deltaX;
-
-    const loopWidth = singleWidthRef.current || (trackRef.current.scrollWidth / 4);
-    if (loopWidth > 0) {
-      while (newOffset <= -loopWidth) newOffset += loopWidth;
-      while (newOffset > 0) newOffset -= loopWidth;
-    }
-
-    offsetRef.current = newOffset;
-    trackRef.current.style.transform = `translate3d(${newOffset}px, 0, 0)`;
-  };
-
-  const handleTouchEnd = () => {
-    isDraggingRef.current = false;
-  };
 
   return (
     <section className="py-24 border-b border-neutral-900 bg-neutral-950/60 overflow-hidden relative select-none">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white uppercase">
-          IMDb
+          {t("credits.title")}
         </h2>
+        <a
+          href={PROFILE.imdb[lang]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-full border border-neutral-700 bg-neutral-900/80 text-neutral-200 hover:text-black hover:bg-[#f5c518] hover:border-[#f5c518] font-mono text-[11px] uppercase tracking-widest transition-colors"
+        >
+          {t("credits.imdbLink")}
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </a>
       </div>
 
       {/* Viewport with side fade overlays */}
       <div
         className="relative w-full overflow-hidden cursor-grab"
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUpOrLeave}
-        onMouseLeave={handleMouseUpOrLeave}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        {...handlers}
       >
         {/* Left Fade Gradient */}
-        <div className="absolute top-0 left-0 w-36 sm:w-64 lg:w-[400px] xl:w-[440px] h-full bg-gradient-to-r from-[#04040a] via-[#04040a]/90 via-50% to-transparent z-10 pointer-events-none" />
+        <div className="absolute top-0 left-0 w-10 sm:w-20 lg:w-40 h-full bg-gradient-to-r from-[#04040a] to-transparent z-10 pointer-events-none" />
 
         {/* Right Fade Gradient */}
-        <div className="absolute top-0 right-0 w-36 sm:w-64 lg:w-[400px] xl:w-[440px] h-full bg-gradient-to-l from-[#04040a] via-[#04040a]/90 via-50% to-transparent z-10 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-10 sm:w-20 lg:w-40 h-full bg-gradient-to-l from-[#04040a] to-transparent z-10 pointer-events-none" />
 
         {/* Continuous GPU-translated Track */}
         <div
@@ -197,6 +104,7 @@ export function FilmCreditsCarousel() {
           {marqueeItems.map((item, idx) => (
             <div
               key={idx}
+              aria-hidden={idx >= realCredits.length ? true : undefined}
               className="relative w-56 sm:w-64 aspect-[2/3] rounded-2xl overflow-hidden bg-neutral-950 border border-neutral-800 flex-shrink-0 shadow-xl pointer-events-none select-none"
             >
               {/* Blurred Ambient Fill behind */}
@@ -209,6 +117,7 @@ export function FilmCreditsCarousel() {
               <img
                 src={item.poster}
                 alt={item.title}
+                loading="lazy"
                 draggable={false}
                 className="relative z-0 w-full h-full object-contain filter brightness-95 pointer-events-none"
               />

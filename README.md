@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# wesleyvfx.com
 
-## Getting Started
+Portfólio de Wesley Junior — VFX Compositor & Motion Designer.
+Feito em Next.js e publicado na Vercel.
 
-First, run the development server:
+## Rodar localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Onde editar cada coisa
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| O quê | Arquivo |
+| --- | --- |
+| Textos do site (inglês e português) | `src/context/LanguageContext.tsx` |
+| Link do IMDb | `src/data/portfolio.ts` (campo `imdb`) |
+| Projetos da grade "Selected Works" | `src/data/projectsConfig.json` |
+| E-mails, WhatsApp, redes sociais, currículos, reels | `src/data/portfolio.ts` |
+| Estúdios, ferramentas e foto da seção "Sobre" | `src/data/portfolio.ts` (`STUDIOS`, `TOOLS`, `photo`) |
+| Créditos de filmes (pôsteres IMDb) | `src/components/FilmCreditsCarousel.tsx` |
+| Logos de clientes (arquivos em `public/client-logos/web/`, WebP) | `src/components/BrandStrip.tsx` |
+| Título e descrição para Google e redes sociais (por idioma) | `src/app/seo.ts` |
+| Imagem que aparece ao compartilhar o link | `public/og-image.jpg` (1200x630) |
 
-## Learn More
+## Domínio
 
-To learn more about Next.js, take a look at the following resources:
+O endereço principal é `www.wesleyvfx.com`. Quem entra pelo `wesleyvfx.com.br` é redirecionado
+automaticamente (regra em `next.config.ts`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Idiomas
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Inglês em `/` e português em `/pt` (cada um com seu título, descrição e `lang`).
+- Na primeira visita, quem tem o navegador em português vai direto para `/pt`.
+- A escolha feita nas bandeiras fica salva (cookie `lang`). A regra está em `src/proxy.ts`.
 
-## Deploy on Vercel
+## Vídeos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+As prévias dos projetos ficam em `public/projects/mp4/` e os posters em
+`public/projects/posters/`. Veja `public/projects/mp4/README.txt` para
+o formato recomendado e os comandos de conversão.
