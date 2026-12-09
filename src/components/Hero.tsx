@@ -1,37 +1,49 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { PROFILE } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 import { Play, Volume2, FileText, ArrowUpRight } from "lucide-react";
 import { ReelModal } from "./ReelModal";
 
 interface HeroMediaOption {
-  url: string;
-  type: "gif" | "mp4";
+  video: string;
+  poster: string;
   alt: string;
 }
 
 const HERO_MEDIA_OPTIONS: HeroMediaOption[] = [
-  { url: "/projects/disney-solitaire.gif", type: "gif", alt: "Disney Solitaire" },
-  { url: "/projects/coca-cola.gif", type: "gif", alt: "Coca-Cola" },
-  { url: "/projects/actionvfx-contest.gif", type: "gif", alt: "ActionVFX Contest" },
-  { url: "/projects/mp4/bic.mp4", type: "mp4", alt: "BIC Commercial" },
-  { url: "/projects/mp4/mrbeast.mp4", type: "mp4", alt: "MrBeast Production" },
+  { video: "/projects/mp4/disney-solitaire.mp4", poster: "/projects/posters/disney-solitaire.jpg", alt: "Disney Solitaire" },
+  { video: "/projects/mp4/coca-cola.mp4", poster: "/projects/posters/coca-cola.jpg", alt: "Coca-Cola" },
+  { video: "/projects/mp4/actionvfx-contest.mp4", poster: "/projects/posters/actionvfx-contest.jpg", alt: "ActionVFX Contest" },
+  { video: "/projects/mp4/bic.mp4", poster: "/projects/posters/bic.jpg", alt: "BIC Commercial" },
+  { video: "/projects/mp4/mrbeast.mp4", poster: "/projects/posters/mrbeast.jpg", alt: "MrBeast Production" },
 ];
+
+// Vídeo de fundo: sorteado uma vez por carregamento de página, só no navegador.
+const clientMediaIndex =
+  typeof window === "undefined" ? -1 : Math.floor(Math.random() * HERO_MEDIA_OPTIONS.length);
+const subscribe = () => () => {};
 
 export function Hero() {
   const [activeReelKey, setActiveReelKey] = useState<"compositing" | "motion">("compositing");
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<HeroMediaOption>(HERO_MEDIA_OPTIONS[0]);
-  const [bgError, setBgError] = useState(false);
-  const [cardError, setCardError] = useState(false);
+  // O vídeo de fundo só começa depois que a página carregou, para não atrasar a imagem do reel
+  const [bgReady, setBgReady] = useState(false);
   const { lang, t } = useLanguage();
 
-  // Client-side random selection on mount to avoid hydration mismatch
+  // -1 no servidor/hidratação (nada é baixado); depois, o índice sorteado.
+  const mediaIndex = useSyncExternalStore(subscribe, () => clientMediaIndex, () => -1);
+  const selectedMedia = mediaIndex >= 0 ? HERO_MEDIA_OPTIONS[mediaIndex] : null;
+
   useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * HERO_MEDIA_OPTIONS.length);
-    setSelectedMedia(HERO_MEDIA_OPTIONS[randomIndex]);
+    const start = () => setBgReady(true);
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(start, 0);
+      return () => window.clearTimeout(id);
+    }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
   }, []);
 
   const activeReel = PROFILE.reels[activeReelKey];
@@ -39,32 +51,19 @@ export function Hero() {
 
   return (
     <section id="hero" className="relative min-h-[96vh] pt-32 pb-24 flex flex-col justify-center items-center px-4 sm:px-6 overflow-hidden isolate">
-      {/* Background Media with random selection (.gif or .mp4) and hero-thumb.png fallback */}
+      {/* Background: vídeo sorteado a cada carregamento da página */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        {bgError ? (
-          <img
-            src="/hero-thumb.png"
-            alt="Wesley VFX Background Fallback"
-            className="w-full h-full object-cover filter brightness-[0.35] contrast-110 saturate-90 scale-100"
-          />
-        ) : selectedMedia.type === "mp4" ? (
+        {selectedMedia && bgReady && (
           <video
-            key={`bg-${selectedMedia.url}`}
+            key={`bg-${selectedMedia.video}`}
+            src={selectedMedia.video}
+            poster={selectedMedia.poster}
             autoPlay
             muted
             loop
             playsInline
-            onError={() => setBgError(true)}
-            className="w-full h-full object-cover filter brightness-[0.35] contrast-110 saturate-90 scale-100"
-          >
-            <source src={selectedMedia.url} type="video/mp4" />
-          </video>
-        ) : (
-          <img
-            key={`bg-${selectedMedia.url}`}
-            src={selectedMedia.url}
-            alt={`Wesley VFX Background - ${selectedMedia.alt}`}
-            onError={() => setBgError(true)}
+            preload="auto"
+            aria-hidden="true"
             className="w-full h-full object-cover filter brightness-[0.35] contrast-110 saturate-90 scale-100"
           />
         )}
@@ -73,10 +72,13 @@ export function Hero() {
       </div>
 
       <div className="w-full max-w-5xl mx-auto flex flex-col items-center text-center relative z-10">
-        {/* Big Headline */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white uppercase mb-6 max-w-4xl drop-shadow-lg">
-          {t("hero.headline")}
+        {/* Nome em destaque + cargo + linha de prova */}
+        <h1 className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white uppercase mb-3 drop-shadow-lg">
+          {PROFILE.name}
         </h1>
+        <p className="font-heading text-lg sm:text-3xl md:text-4xl font-semibold uppercase tracking-[0.04em] text-neutral-100 mb-8 drop-shadow">
+          {t("hero.role")}
+        </p>
         <p className="max-w-2xl text-base sm:text-lg text-neutral-300 font-normal leading-relaxed mb-12 drop-shadow">
           {t("hero.bio")}
         </p>
@@ -86,6 +88,8 @@ export function Hero() {
           {/* Reel Tab Switcher (Without emojis, clean text) */}
           <div className="flex items-center p-1 rounded-xl bg-neutral-900/90 border border-neutral-800 backdrop-blur-md mb-6">
             <button
+              type="button"
+              aria-pressed={activeReelKey === "compositing"}
               onClick={() => setActiveReelKey("compositing")}
               className={`px-5 sm:px-6 py-2.5 rounded-lg text-xs font-mono tracking-widest transition-all uppercase cursor-pointer ${
                 activeReelKey === "compositing"
@@ -96,6 +100,8 @@ export function Hero() {
               {t("hero.compositingReelTab")}
             </button>
             <button
+              type="button"
+              aria-pressed={activeReelKey === "motion"}
               onClick={() => setActiveReelKey("motion")}
               className={`px-5 sm:px-6 py-2.5 rounded-lg text-xs font-mono tracking-widest transition-all uppercase cursor-pointer ${
                 activeReelKey === "motion"
@@ -109,8 +115,17 @@ export function Hero() {
 
           {/* Reel Display Card */}
           <div
+            role="button"
+            tabIndex={0}
+            aria-label={`${t("hero.clickToPlay")} — ${activeReel.title}`}
             onClick={() => setModalOpen(true)}
-            className="group relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 cursor-pointer shadow-2xl transition-all duration-300 hover:border-neutral-700"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setModalOpen(true);
+              }
+            }}
+            className="group relative w-full aspect-[16/9] focus-visible:outline-2 focus-visible:outline-white rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950 cursor-pointer shadow-2xl transition-all duration-300 hover:border-neutral-700"
           >
             {activeReelKey === "motion" ? (
               <img
@@ -121,32 +136,18 @@ export function Hero() {
                 }}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
               />
-            ) : cardError ? (
-              <img
-                src="/hero-thumb.png"
-                alt={activeReel.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
-              />
-            ) : selectedMedia.type === "mp4" ? (
-              <video
-                key={`card-${selectedMedia.url}`}
-                autoPlay
-                muted
-                loop
-                playsInline
-                onError={() => setCardError(true)}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
-              >
-                <source src={selectedMedia.url} type="video/mp4" />
-              </video>
             ) : (
-              <img
-                key={`card-${selectedMedia.url}`}
-                src={selectedMedia.url}
-                alt={activeReel.title}
-                onError={() => setCardError(true)}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
-              />
+              <picture>
+                <source srcSet="/hero-thumb.webp" type="image/webp" />
+                <img
+                  src="/hero-thumb.png"
+                  alt={activeReel.title}
+                  width={1241}
+                  height={600}
+                  fetchPriority="high"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-90 contrast-105"
+                />
+              </picture>
             )}
 
             {/* Gradient Mask */}

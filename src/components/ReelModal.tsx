@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X, ExternalLink } from "lucide-react";
+import { useIsClient } from "@/lib/useIsClient";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ReelModalProps {
   isOpen: boolean;
@@ -11,15 +13,13 @@ interface ReelModalProps {
   youtubeId?: string;
   vimeoId?: string;
   title: string;
-  showControlsDeck?: boolean;
 }
 
 export function ReelModal({ isOpen, onClose, youtubeId, vimeoId, videoUrl, title }: ReelModalProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
+  const { t } = useLanguage();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   // Determine platform & ID
   let activePlatform: "youtube" | "vimeo" | "facebook" | "direct" | "none" = "none";
@@ -56,21 +56,40 @@ export function ReelModal({ isOpen, onClose, youtubeId, vimeoId, videoUrl, title
     externalUrl = `https://www.youtube.com/watch?v=${activeYtId}`;
   }
 
-  // Handle ESC key to close
+  // Esc fecha; Tab fica preso dentro do modal; o foco volta para onde estava ao fechar
   useEffect(() => {
+    if (!isOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = "hidden";
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button, iframe, video, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
+    window.addEventListener("keydown", handleKeyDown);
 
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
     return () => {
-      document.body.style.overflow = "auto";
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus?.();
     };
   }, [isOpen, onClose]);
 
@@ -82,16 +101,20 @@ export function ReelModal({ isOpen, onClose, youtubeId, vimeoId, videoUrl, title
       className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 md:p-10 bg-black/95 backdrop-blur-2xl animate-in fade-in duration-200 cursor-pointer"
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reel-modal-title"
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-6xl xl:max-w-7xl bg-neutral-950 border border-neutral-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col cursor-default"
       >
         {/* Modal Topbar */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-800 bg-neutral-900/80">
           <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="font-mono text-xs uppercase tracking-widest text-neutral-200 font-bold">
+            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
+            <h2 id="reel-modal-title" className="font-mono text-xs uppercase tracking-widest text-neutral-200 font-bold">
               {title}
-            </span>
+            </h2>
           </div>
           <div className="flex items-center gap-4">
             {externalUrl && (
@@ -101,13 +124,15 @@ export function ReelModal({ isOpen, onClose, youtubeId, vimeoId, videoUrl, title
                 rel="noopener noreferrer"
                 className="text-neutral-400 hover:text-white transition-colors text-xs font-mono flex items-center gap-1.5"
               >
-                <span>OPEN EXTERNAL</span> <ExternalLink className="w-3.5 h-3.5" />
+                <span>{t("modal.openExternal")}</span> <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
             <button
+              ref={closeRef}
+              type="button"
               onClick={onClose}
               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
-              aria-label="Close"
+              aria-label={t("modal.close")}
             >
               <X className="w-5 h-5" />
             </button>
@@ -118,14 +143,16 @@ export function ReelModal({ isOpen, onClose, youtubeId, vimeoId, videoUrl, title
         <div className="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
           {activePlatform === "youtube" && activeYtId ? (
             <iframe
-              src={`https://www.youtube.com/embed/${activeYtId}?autoplay=1&rel=0&modestbranding=1`}
+              src={`https://www.youtube-nocookie.com/embed/${activeYtId}?autoplay=1&rel=0&modestbranding=1`}
+              title={title}
               className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
             />
           ) : activePlatform === "vimeo" && activeVimeoId ? (
             <iframe
-              src={`https://player.vimeo.com/video/${activeVimeoId}?autoplay=1&title=0&byline=0&portrait=0`}
+              src={`https://player.vimeo.com/video/${activeVimeoId}?autoplay=1&title=0&byline=0&portrait=0&dnt=1`}
+              title={title}
               className="w-full h-full border-0"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
@@ -134,6 +161,7 @@ export function ReelModal({ isOpen, onClose, youtubeId, vimeoId, videoUrl, title
             <div className="w-full h-full relative flex items-center justify-center bg-neutral-950">
               <iframe
                 src={activeFbUrl}
+                title={title}
                 className="w-full h-full border-0"
                 allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                 allowFullScreen
@@ -144,6 +172,7 @@ export function ReelModal({ isOpen, onClose, youtubeId, vimeoId, videoUrl, title
               src={activeDirectUrl}
               controls
               autoPlay
+              playsInline
               className="w-full h-full object-contain"
             />
           ) : null}

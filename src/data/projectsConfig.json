@@ -1,10 +1,11 @@
 {
-  "_instrucoes": "Edite este arquivo para alterar os vídeos de autoplay ou os vídeos completos (YouTube/Vimeo) de cada projeto. Basta alterar o link ou caminho e salvar.",
+  "_instrucoes": "Edite este arquivo para alterar os projetos da grade 'Selected Works'. Títulos e funções em inglês (padrão do mercado de VFX). funcao: uma linha dizendo o que você fez no projeto. autoplayMedia: vídeo curto em loop (MP4 H.264, 720p, sem áudio, idealmente até 3 MB) em public/projects/mp4/. Poster: imagem em public/projects/posters/<id>.jpg (ou informe o campo \"poster\"). videoCompleto.tipo: youtube, vimeo ou none (com none, o clique abre a prévia em loop).",
   "projetos": [
     {
       "id": "mrbeast",
       "cliente": "MrBeast",
       "titulo": "Special Production & VFX",
+      "funcao": "Nuke compositing · CG integration · Plate cleanup",
       "categoria": "VFX Compositing",
       "ano": "2026",
       "autoplayMedia": "/projects/mp4/mrbeast.mp4",
@@ -17,6 +18,7 @@
       "id": "tiktok-awards",
       "cliente": "TikTok Awards",
       "titulo": "Creator Ceremony Graphics & Screen Visuals",
+      "funcao": "Motion design · Ceremony graphics · Screen content",
       "categoria": "Motion Design",
       "ano": "2026",
       "autoplayMedia": "/projects/mp4/tiktok-awards.mp4",
@@ -27,11 +29,12 @@
     },
     {
       "id": "actionvfx-contest",
-      "cliente": "Action VFX Contest",
-      "titulo": "Action VFX Sequence",
+      "cliente": "ActionVFX",
+      "titulo": "Compositing Contest Entry",
+      "funcao": "Nuke compositing · CG integration · Grading",
       "categoria": "VFX Compositing",
       "ano": "2024",
-      "autoplayMedia": "/projects/actionvfx-contest.gif",
+      "autoplayMedia": "/projects/mp4/actionvfx-contest.mp4",
       "videoCompleto": {
         "tipo": "youtube",
         "urlOuId": "Y_dnL8UL1XQ"
@@ -39,23 +42,25 @@
     },
     {
       "id": "topps-wwe",
-      "cliente": "TOPPS / WWE",
-      "titulo": "TOPPS WWE Collector Motion Reveal",
+      "cliente": "Topps / WWE",
+      "titulo": "Collector Card Motion Reveal",
+      "funcao": "Motion design · Product reveal animation",
       "categoria": "Motion Design",
       "ano": "2026",
       "autoplayMedia": "/projects/mp4/topps-wwe.mp4",
       "videoCompleto": {
-        "tipo": "facebook",
-        "urlOuId": "https://www.facebook.com/watch/?v=2357893864695344"
+        "tipo": "none",
+        "urlOuId": ""
       }
     },
     {
       "id": "disney-solitaire",
       "cliente": "Disney",
       "titulo": "Play. Tap. Escape.",
+      "funcao": "Motion design · Compositing",
       "categoria": "Motion Design",
       "ano": "2024",
-      "autoplayMedia": "/projects/disney-solitaire.gif",
+      "autoplayMedia": "/projects/mp4/disney-solitaire.mp4",
       "videoCompleto": {
         "tipo": "youtube",
         "urlOuId": "V9G5eT3HVMc"
@@ -65,9 +70,10 @@
       "id": "coca-cola",
       "cliente": "Coca-Cola",
       "titulo": "Holidays Are Coming",
+      "funcao": "Compositing · Motion design",
       "categoria": "Commercial",
       "ano": "2024",
-      "autoplayMedia": "/projects/coca-cola.gif",
+      "autoplayMedia": "/projects/mp4/coca-cola.mp4",
       "videoCompleto": {
         "tipo": "youtube",
         "urlOuId": "Yy6fByUmPuE"
@@ -76,10 +82,11 @@
     {
       "id": "hyundai-creta",
       "cliente": "Hyundai",
-      "titulo": "Automotive Reveal & Breakdown",
+      "titulo": "Creta Product Reveal",
+      "funcao": "Nuke compositing · CG car integration",
       "categoria": "VFX Compositing",
       "ano": "2024",
-      "autoplayMedia": "/projects/hyundai-creta.gif",
+      "autoplayMedia": "/projects/mp4/hyundai-creta.mp4",
       "videoCompleto": {
         "tipo": "none",
         "urlOuId": ""
@@ -88,10 +95,11 @@
     {
       "id": "santander",
       "cliente": "Santander",
-      "titulo": "Campanha Institucional",
+      "titulo": "Institutional Campaign",
+      "funcao": "Nuke compositing · Cleanup",
       "categoria": "VFX Compositing",
       "ano": "2024",
-      "autoplayMedia": "/projects/santander.gif",
+      "autoplayMedia": "/projects/mp4/santander.mp4",
       "videoCompleto": {
         "tipo": "youtube",
         "urlOuId": "Ote7w_ry07U"
@@ -101,6 +109,7 @@
       "id": "bic",
       "cliente": "BIC",
       "titulo": "Commercial Film & Product Motion",
+      "funcao": "Product motion · Compositing",
       "categoria": "Commercial",
       "ano": "2023",
       "autoplayMedia": "/projects/mp4/bic.mp4",

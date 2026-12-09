@@ -1,20 +1,16 @@
-# VÍDEOS DE AUTOPLAY EM MP4 (PROJETOS)
+# VÍDEOS DE PRÉVIA DOS PROJETOS (loop dos cards)
 
-Coloque aqui os seus vídeos em formato .mp4 para os projetos que você deseja substituir o autoplay.
+Cada projeto em src/data/projectsConfig.json usa:
+- public/projects/mp4/<id>.mp4      → vídeo curto em loop
+- public/projects/posters/<id>.jpg  → imagem mostrada antes do vídeo carregar
 
-### Nomes dos arquivos recomendados:
-- mrbeast.mp4
-- tiktok-awards.mp4
-- actionvfx-contest.mp4
-- topps-wwe.mp4
-- disney-solitaire.mp4
-- coca-cola.mp4
-- hyundai-creta.mp4
-- santander.mp4
-- bic.mp4
+### Recomendações técnicas
+- Resolução: 1280x720 (720p)
+- Codec: H.264 (.mp4), sem áudio
+- Duração: 4 a 10 segundos em loop
+- Tamanho: idealmente até 3 MB por vídeo
+- Não use GIF: um GIF pesa 10 a 20 vezes mais que o MP4 equivalente
 
-### Recomendações técnicas:
-- Resolução: 1280x720 (720p) ou 960x540
-- Codec: H.264 (.mp4)
-- Áudio: Mudo (Muted)
-- Duração: 3 a 5 segundos em loop
+### Converter com ffmpeg (vídeo + poster)
+ffmpeg -i ORIGINAL.mov -vf "scale=1280:-2,fps=25,format=yuv420p" -c:v libx264 -preset veryfast -crf 24 -movflags +faststart -an meu-projeto.mp4
+ffmpeg -ss 1 -i meu-projeto.mp4 -frames:v 1 -q:v 5 ../posters/meu-projeto.jpg
